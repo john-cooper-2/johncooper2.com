@@ -17,9 +17,18 @@
     { id: 'green', label: 'Green' },
     { id: 'violet', label: 'Violet' },
   ];
+  // Christmas (temporary): a red "holly" colour that also turns on the decorations in holiday.css
+  // and holiday.js (lights on the menu bar, a hat on the logo, candy-cane stripes, snow). It's on
+  // the list until HOLIDAY_END, and every visitor starts on it once, even if they picked another
+  // colour before. After the end date it disappears by itself, and anyone still on it goes back to
+  // the default colour. ?holiday=off hides it, for testing. To remove it for good, delete this
+  // block, the loader below, holiday.css, holiday.js and the "holly" rows in each page's styles.
+  const HOLIDAY_END = new Date(2027, 0, 7);  // shown up to and including January 6, 2027
+  const params = new URLSearchParams(location.search);
+  const holiday = Date.now() < HOLIDAY_END && params.get('holiday') !== 'off';
+  if (holiday) ACCENTS.push({ id: 'holly', label: 'Christmas' });
   const ids = ACCENTS.map((a) => a.id);
   const root = document.documentElement;
-  const params = new URLSearchParams(location.search);
   const load = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) { /* storage blocked */ } };
   const pick = (fromUrl, saved, fallback, allowed) =>
@@ -28,6 +37,22 @@
   root.classList.add('theme-resume');
   root.dataset.mode = pick(params.get('mode'), load('theme-mode'), MODE, ['dark', 'light']);
   root.dataset.accent = pick(params.get('accent'), load('theme-accent'), ACCENT, ids);
+  if (holiday) {
+    // Start everyone on Christmas once; after that, their own choice sticks.
+    if (!load('theme-holiday-2026') && !params.get('accent')) {
+      root.dataset.accent = 'holly';
+      save('theme-accent', 'holly');
+    }
+    save('theme-holiday-2026', 'seen');
+    // The decorations. Every page that uses this file sits at the top of the site, so the paths work.
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'holiday.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.src = 'holiday.js';
+    document.head.appendChild(js);
+  }
   // Light mode style: Charcoal ("mono") or Colours ("colour"). Picked with the pill below.
   // Phones start on Colours, so their default light mode shows the blue accent.
   root.dataset.lightAccent = pick(params.get('light'), load('theme-light-style'), onPhone ? 'colour' : 'mono', ['mono', 'colour']);
@@ -81,6 +106,7 @@
       b.title = a.label;
       b.setAttribute('aria-label', 'Accent: ' + a.label);
       b.style.setProperty('--swatch', 'var(--c-' + a.id + ')');
+      b.dataset.accent = a.id;
       b.setAttribute('aria-pressed', String(root.dataset.accent === a.id));
       b.addEventListener('click', () => {
         if (!canHover.matches && !control.classList.contains('open') && !control.classList.contains('merged')) {
