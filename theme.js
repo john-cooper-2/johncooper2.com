@@ -44,13 +44,15 @@
       save('theme-accent', 'holly');
     }
     save('theme-holiday-2026', 'seen');
-    // The decorations. Every page that uses this file sits at the top of the site, so the paths work.
+    // The decorations sit next to this file, so they're found from pages in any folder
+    // (the home lab write-ups load it from two folders down).
+    const here = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'holiday.css';
+    css.href = here + 'holiday.css';
     document.head.appendChild(css);
     const js = document.createElement('script');
-    js.src = 'holiday.js';
+    js.src = here + 'holiday.js';
     document.head.appendChild(js);
   }
   // Light mode style: Charcoal ("mono") or Colours ("colour"). Picked with the pill below.
