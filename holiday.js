@@ -1,77 +1,114 @@
-// holiday.js: the temporary Christmas theme's moving parts. theme.js loads it, with holiday.css,
-// until early January. It strings lights along the bottom of the menu bar, lets snow fall
-// behind the page content, drops the Santa hat onto the Ⅱ and turns the main page's "New" badge
-// into a Merry Christmas. The lights and snow only show while the "Christmas" colour is picked
-// in the theme control (holiday.css hides them otherwise), and the snow stops when it isn't,
-// when the tab is hidden, in Blueprint mode, and for visitors who ask their system for less motion.
+// holiday.js: the moving parts of the temporary holiday themes. theme.js loads it, with
+// holiday.css, while a season is on and names the season in <html data-season>: "holly" for
+// Christmas or "newyear" for New Year. It strings lights along the bottom of the menu bar, fills
+// the sky behind the page (snow at Christmas, confetti and fireworks at New Year), drops a hat
+// onto the Ⅱ (Santa's, or a party hat) and turns the main page's "New" badge into the season's
+// greeting. All of it only shows while the season's colour is picked in the theme control
+// (holiday.css hides it otherwise), and the sky stops when it isn't, when the tab is hidden, in
+// Blueprint mode, and for visitors who ask their system for less motion.
 (function holiday() {
   const root = document.documentElement;
-  const on = () => root.dataset.accent === 'holly' && root.dataset.blueprint !== 'on';
+  const season = root.dataset.season;
+  const SEASONS = {
+    holly: {
+      lights: ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f472b6'],
+      greeting: 'Merry Christmas!',
+      title: 'Show the Christmas theme',
+    },
+    newyear: {
+      lights: ['#fbbf24', '#f5f5f4', '#fde68a', '#a5b4fc', '#e5e7eb'],
+      greeting: 'Happy New Year!',
+      title: 'Show the New Year theme',
+      // Confetti and fireworks: bright on the dark theme, deeper shades on light mode's white page.
+      dark: ['#fbbf24', '#fde68a', '#f5f5f4', '#a5b4fc', '#818cf8'],
+      light: ['#d97706', '#b45309', '#4f46e5', '#6366f1', '#9ca3af'],
+    },
+  };
+  const S = SEASONS[season];
+  if (!S) return;
+  const on = () => root.dataset.accent === season && root.dataset.blueprint !== 'on';
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const NS = 'http://www.w3.org/2000/svg';
-  const COLOURS = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f472b6'];
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-  function start() {
-    // ---------- Lights ----------
-    // The menu bar: the main site's <nav> (not the section wheel or the slide controls),
-    // the Study page's, or the Recruiter view's top bar.
+  // ---------- Lights ----------
+  // The menu bar: the main site's <nav> (not the section wheel or the slide controls),
+  // the Study page's, or the Recruiter view's top bar.
+  function lights() {
     const bar = document.querySelector('nav.site-nav, header.topbar, nav:not(.section-wheel):not(.controls)');
-    if (bar) {
-      const strand = document.createElement('div');
-      strand.className = 'xmas-lights';
-      strand.setAttribute('aria-hidden', 'true');
-      bar.appendChild(strand);
-      // The wire droops between hooks, with a bulb hanging from the bottom of each droop.
-      // Redrawn when the bar changes width, so the bulbs stay evenly spaced.
-      const draw = () => {
-        const width = bar.clientWidth;
-        const gap = width < 600 ? 40 : 54;
-        const count = Math.max(2, Math.round(width / gap));
-        const step = width / count;
-        const svg = document.createElementNS(NS, 'svg');
-        svg.setAttribute('viewBox', `0 0 ${width} 26`);
-        svg.setAttribute('preserveAspectRatio', 'none');
-        let d = 'M0 2';
-        for (let i = 0; i < count; i++) d += ` Q${(i + 0.5) * step} 16 ${(i + 1) * step} 2`;
-        const wire = document.createElementNS(NS, 'path');
-        wire.setAttribute('class', 'wire');
-        wire.setAttribute('d', d);
-        svg.appendChild(wire);
-        for (let i = 0; i < count; i++) {
-          const x = (i + 0.5) * step;
-          const tilt = i % 2 ? 12 : -12;
-          const g = document.createElementNS(NS, 'g');
-          g.setAttribute('transform', `translate(${x} 8.5) rotate(${tilt})`);
-          const cap = document.createElementNS(NS, 'rect');
-          cap.setAttribute('class', 'cap');
-          cap.setAttribute('x', '-2.5'); cap.setAttribute('y', '0');
-          cap.setAttribute('width', '5'); cap.setAttribute('height', '4'); cap.setAttribute('rx', '1');
-          const bulb = document.createElementNS(NS, 'ellipse');
-          bulb.setAttribute('class', 'bulb');
-          bulb.setAttribute('cx', '0'); bulb.setAttribute('cy', '9');
-          bulb.setAttribute('rx', '3.6'); bulb.setAttribute('ry', '5.6');
-          bulb.style.color = COLOURS[i % COLOURS.length];
-          bulb.style.animationDelay = `${-((i * 0.7) % 2.4).toFixed(2)}s`;
-          g.append(cap, bulb);
-          svg.appendChild(g);
-        }
-        strand.replaceChildren(svg);
-      };
-      draw();
-      let last = bar.clientWidth;
-      new ResizeObserver(() => { if (bar.clientWidth !== last) { last = bar.clientWidth; draw(); } }).observe(bar);
-    }
+    if (!bar) return;
+    const strand = document.createElement('div');
+    strand.className = 'hol-lights';
+    strand.setAttribute('aria-hidden', 'true');
+    bar.appendChild(strand);
+    // The wire droops between hooks, with a bulb hanging from the bottom of each droop.
+    // Redrawn when the bar changes width, so the bulbs stay evenly spaced.
+    const draw = () => {
+      const width = bar.clientWidth;
+      const gap = width < 600 ? 40 : 54;
+      const count = Math.max(2, Math.round(width / gap));
+      const step = width / count;
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${width} 26`);
+      svg.setAttribute('preserveAspectRatio', 'none');
+      let d = 'M0 2';
+      for (let i = 0; i < count; i++) d += ` Q${(i + 0.5) * step} 16 ${(i + 1) * step} 2`;
+      const wire = document.createElementNS(NS, 'path');
+      wire.setAttribute('class', 'wire');
+      wire.setAttribute('d', d);
+      svg.appendChild(wire);
+      for (let i = 0; i < count; i++) {
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('transform', `translate(${(i + 0.5) * step} 8.5) rotate(${i % 2 ? 12 : -12})`);
+        const cap = document.createElementNS(NS, 'rect');
+        cap.setAttribute('class', 'cap');
+        cap.setAttribute('x', '-2.5'); cap.setAttribute('y', '0');
+        cap.setAttribute('width', '5'); cap.setAttribute('height', '4'); cap.setAttribute('rx', '1');
+        const bulb = document.createElementNS(NS, 'ellipse');
+        bulb.setAttribute('class', 'bulb');
+        bulb.setAttribute('cx', '0'); bulb.setAttribute('cy', '9');
+        bulb.setAttribute('rx', '3.6'); bulb.setAttribute('ry', '5.6');
+        bulb.style.color = S.lights[i % S.lights.length];
+        bulb.style.animationDelay = `${-((i * 0.7) % 2.4).toFixed(2)}s`;
+        g.append(cap, bulb);
+        svg.appendChild(g);
+      }
+      strand.replaceChildren(svg);
+    };
+    draw();
+    let last = bar.clientWidth;
+    new ResizeObserver(() => { if (bar.clientWidth !== last) { last = bar.clientWidth; draw(); } }).observe(bar);
+  }
 
-    // ---------- Snow ----------
+  // ---------- The sky: snow, or confetti and fireworks ----------
+  function sky() {
     const canvas = document.createElement('canvas');
-    canvas.className = 'xmas-snow';
+    canvas.className = 'hol-sky';
     canvas.setAttribute('aria-hidden', 'true');
     document.body.appendChild(canvas);
     const ctx = canvas.getContext('2d');
-    let flakes = [];
+    let pieces = [];
+    let sparks = [];
     let frame = 0;
     let w = 0;
     let h = 0;
+    let nextBurst = 40;
+    const light = () => root.dataset.mode === 'light';
+
+    // Snowflakes drift as they fall; confetti also tumbles. Both start anywhere on screen at
+    // first, then come back in from the top.
+    const piece = (anywhere) => ({
+      x: Math.random() * w,
+      y: anywhere ? Math.random() * h : -10,
+      r: 0.8 + Math.random() * 2.2,
+      fall: 0.25 + Math.random() * 0.6,
+      sway: Math.random() * Math.PI * 2,
+      drift: 0.3 + Math.random() * 0.7,
+      alpha: 0.35 + Math.random() * 0.5,
+      turn: Math.random() * Math.PI,
+      spin: (Math.random() - 0.5) * 0.12,
+      colour: Math.floor(Math.random() * 5),
+    });
     const size = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth;
@@ -79,43 +116,85 @@
       canvas.width = w * ratio;
       canvas.height = h * ratio;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const want = Math.round(Math.min(90, (w * h) / 16000));
-      while (flakes.length < want) flakes.push(flake(true));
-      flakes.length = want;
+      const want = Math.round(Math.min(season === 'newyear' ? 70 : 90, (w * h) / (season === 'newyear' ? 20000 : 16000)));
+      while (pieces.length < want) pieces.push(piece(true));
+      pieces.length = want;
     };
-    const flake = (anywhere) => ({
-      x: Math.random() * w,
-      y: anywhere ? Math.random() * h : -6,
-      r: 0.8 + Math.random() * 2.2,
-      fall: 0.25 + Math.random() * 0.6,
-      sway: Math.random() * Math.PI * 2,
-      drift: 0.3 + Math.random() * 0.7,
-      alpha: 0.35 + Math.random() * 0.5,
-    });
-    const tick = () => {
-      ctx.clearRect(0, 0, w, h);
+    // A firework: a ring of sparks that fly out, slow down, fall a little and fade.
+    const burst = () => {
+      const colours = light() ? S.light : S.dark;
+      const x = w * (0.1 + Math.random() * 0.8);
+      const y = h * (0.12 + Math.random() * 0.33);
+      const colour = pick(colours);
+      const count = 36 + Math.floor(Math.random() * 18);
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2 + Math.random() * 0.2;
+        const speed = 1.6 + Math.random() * 2.2;
+        const life = 60 + Math.random() * 40;
+        sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life, left: life, colour: Math.random() < 0.2 ? pick(colours) : colour });
+      }
+    };
+
+    const snow = () => {
       // White on the dark theme; an icy blue on light mode's white page, a little bigger and
       // stronger so it can be seen.
-      const light = root.dataset.mode === 'light';
-      const shade = light ? '96, 140, 200' : '255, 255, 255';
-      for (const f of flakes) {
+      const pale = light();
+      const shade = pale ? '96, 140, 200' : '255, 255, 255';
+      for (const f of pieces) {
         f.y += f.fall * (f.r / 2);
         f.sway += 0.012;
         f.x += Math.sin(f.sway) * f.drift * 0.4;
-        if (f.y > h + 6) Object.assign(f, flake(false));
+        if (f.y > h + 6) Object.assign(f, piece(false));
         if (f.x < -6) f.x = w + 6;
         if (f.x > w + 6) f.x = -6;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, light ? f.r + 0.6 : f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${shade}, ${light ? Math.min(1, f.alpha + 0.3) : f.alpha})`;
+        ctx.arc(f.x, f.y, pale ? f.r + 0.6 : f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${shade}, ${pale ? Math.min(1, f.alpha + 0.3) : f.alpha})`;
         ctx.fill();
       }
+    };
+    const party = () => {
+      const colours = light() ? S.light : S.dark;
+      for (const c of pieces) {
+        c.y += 0.5 + c.fall * 1.2;
+        c.sway += 0.02;
+        c.x += Math.sin(c.sway) * c.drift * 0.6;
+        c.turn += c.spin;
+        if (c.y > h + 10) Object.assign(c, piece(false));
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.turn);
+        ctx.scale(1, Math.cos(c.sway * 2));  // flips over as it falls
+        ctx.globalAlpha = Math.min(1, c.alpha + 0.3);
+        ctx.fillStyle = colours[c.colour];
+        ctx.fillRect(-2.5, -4, 5, 8);
+        ctx.restore();
+      }
+      if (--nextBurst <= 0) { burst(); nextBurst = 90 + Math.random() * 110; }
+      ctx.globalCompositeOperation = light() ? 'source-over' : 'lighter';
+      sparks = sparks.filter((s) => s.left > 0);
+      for (const s of sparks) {
+        s.vx *= 0.975; s.vy = s.vy * 0.975 + 0.035;
+        s.x += s.vx; s.y += s.vy; s.left -= 1;
+        ctx.globalAlpha = Math.max(0, s.left / s.life);
+        ctx.fillStyle = s.colour;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    };
+
+    const tick = () => {
+      ctx.clearRect(0, 0, w, h);
+      if (season === 'newyear') party(); else snow();
       frame = requestAnimationFrame(tick);
     };
     const run = () => {
       const go = on() && !calm.matches && !document.hidden;
       if (go && !frame) { size(); frame = requestAnimationFrame(tick); }
-      if (!go && frame) { cancelAnimationFrame(frame); frame = 0; ctx.clearRect(0, 0, w, h); }
+      if (!go && frame) { cancelAnimationFrame(frame); frame = 0; sparks = []; ctx.clearRect(0, 0, w, h); }
     };
     window.addEventListener('resize', () => { if (frame) size(); });
     document.addEventListener('visibilitychange', run);
@@ -127,7 +206,7 @@
   // ---------- The hat lands on the Ⅱ ----------
   // On the main page it lands on the big name in the header (the menu-bar logo is hidden until the
   // name shrinks into it); elsewhere on the logo. It drops once the Ⅱ can be seen and the
-  // Christmas colour is on, so picking the colour later drops it then. After that it stays put.
+  // season's colour is on, so picking the colour later drops it then. After that it stays put.
   function hat() {
     const ii = document.querySelector('.hero h1 span') || document.querySelector('.brand span');
     if (!ii) return;
@@ -140,7 +219,7 @@
       }
       const box = ii.getBoundingClientRect();
       if (!(box.width > 0 && box.bottom > 0 && box.top < innerHeight)) return false;
-      // On phones the Merry Christmas badge can sit over the Ⅱ: wait until it has gone.
+      // On phones the greeting badge can sit over the Ⅱ: wait until it has gone.
       const note = document.getElementById('new-badge');
       if (note && !note.hidden) {
         const r = note.getBoundingClientRect();
@@ -160,20 +239,19 @@
     check();
   }
 
-  // ---------- The "New" badge says Merry Christmas ----------
-  // The main page's badge normally points at the newest entry. Until the theme ends, it wishes
-  // the visitor a Merry Christmas instead, and clicking it picks the Christmas colour and rings
-  // its candy-cane swatch, so they can see where to change it back.
+  // ---------- The "New" badge sends the season's greeting ----------
+  // The main page's badge normally points at the newest entry. While a season is on, it sends the
+  // greeting instead, and clicking it picks the season's colour and rings its swatch, so the
+  // visitor can see where to change it back.
   function badge() {
     const box = document.getElementById('new-badge');
     const link = document.getElementById('new-badge-link');
     const text = document.getElementById('new-badge-text');
     if (!box || !link || !text) return;
-    const MESSAGE = 'Merry Christmas!';
-    box.classList.add('xmas');
+    box.classList.add('hol');
     link.href = '#';
-    link.title = 'Show the Christmas theme';
-    const say = () => { if (text.textContent !== MESSAGE) text.textContent = MESSAGE; };
+    link.title = S.title;
+    const say = () => { if (text.textContent !== S.greeting) text.textContent = S.greeting; };
     say();
     // The main page's own script fills the badge in too, sometimes after this runs.
     new MutationObserver(say).observe(text, { childList: true, characterData: true, subtree: true });
@@ -182,7 +260,7 @@
       if (!link.contains(event.target)) return;
       event.preventDefault();
       event.stopPropagation();
-      const swatch = document.querySelector('.swatches button[data-accent="holly"]');
+      const swatch = document.querySelector(`.swatches button[data-accent="${season}"]`);
       if (!swatch) return;
       // Without hover, the first tap on a folded colour list only opens it, so tap again if needed.
       if (!on()) swatch.click();
@@ -193,13 +271,13 @@
         tab.classList.add('peek');
         setTimeout(() => tab.classList.remove('peek'), 3000);
       }
-      swatch.classList.remove('xmas-ring');
+      swatch.classList.remove('hol-ring');
       void swatch.offsetWidth;
-      swatch.classList.add('xmas-ring');
+      swatch.classList.add('hol-ring');
     }, true);
   }
 
-  const ready = () => { start(); hat(); badge(); };
+  const ready = () => { lights(); sky(); hat(); badge(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
   else ready();
 })();
