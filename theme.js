@@ -22,20 +22,29 @@
   // headings, and snow or fireworks). Every visitor starts on each season's colour once, even if
   // they picked another colour before. When a season ends its colour disappears by itself, and
   // anyone still on it goes back to the default colour. Dates are the visitor's own time.
-  // ?holiday=off hides them and ?season=newyear (or holly) shows one early, for testing. To remove
-  // them for good, delete this block, the loader below, holiday.css, holiday.js and the "holly"
-  // and "newyear" rows in each page's styles.
+  // ?holiday=off hides them. Until New Year starts, its colour is also offered as a preview: picking
+  // it reloads the page with ?season=newyear, which shows New Year without saving anything, then
+  // takes ?season off the address so a reload goes back to Christmas. Christmas stays everyone's
+  // colour until January 1, when New Year takes over for real. To remove the themes for good,
+  // delete this block, the loader below, holiday.css, holiday.js and the "holly" and "newyear"
+  // rows in each page's styles.
   const SEASONS = [
     { id: 'holly', label: 'Christmas', seen: 'theme-holiday-2026', until: new Date(2027, 0, 1) },  // through December 31, 2026
     { id: 'newyear', label: 'New Year', seen: 'theme-newyear-2027', from: new Date(2027, 0, 1), until: new Date(2027, 0, 4) },  // January 1 to 3, 2027
   ];
   const params = new URLSearchParams(location.search);
   const now = Date.now();
-  const holiday = params.get('holiday') === 'off' ? null
-    : SEASONS.find((x) => x.id === params.get('season'))
-      || SEASONS.find((x) => (!x.from || now >= x.from) && now < x.until);
-  if (holiday) ACCENTS.push({ id: holiday.id, label: holiday.label });
-  const ids = ACCENTS.map((a) => a.id);
+  const off = params.get('holiday') === 'off';
+  const current = off ? null : SEASONS.find((x) => (!x.from || now >= x.from) && now < x.until);
+  const asked = off ? null : SEASONS.find((x) => x.id === params.get('season'));
+  const holiday = asked || current;
+  const preview = Boolean(asked && asked !== current);  // a season shown early: nothing is saved
+  if (current) ACCENTS.push({ id: current.id, label: current.label, back: preview });
+  if (preview) ACCENTS.push({ id: asked.id, label: asked.label + ' (preview)' });
+  // While it's Christmas, New Year can be previewed from its own swatch.
+  const later = !off && !preview && current && SEASONS[SEASONS.indexOf(current) + 1];
+  if (later) ACCENTS.push({ id: later.id, label: later.label + ' (preview)', opens: later.id });
+  const ids = ACCENTS.filter((a) => !a.opens).map((a) => a.id);  // a preview swatch is never a saved choice
   const root = document.documentElement;
   const load = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) { /* storage blocked */ } };
@@ -44,15 +53,27 @@
 
   root.classList.add('theme-resume');
   root.dataset.mode = pick(params.get('mode'), load('theme-mode'), MODE, ['dark', 'light']);
-  root.dataset.accent = pick(params.get('accent'), load('theme-accent'), ACCENT, ids);
+  // A season's colour saved earlier (an old preview, say) counts as the season that's on now.
+  const saved = load('theme-accent');
+  const fallback = current && SEASONS.some((x) => x.id === saved) ? current.id : ACCENT;
+  root.dataset.accent = pick(params.get('accent'), saved, fallback, ids);
   if (holiday) {
     root.dataset.season = holiday.id;
-    // Start everyone on the season's colour once; after that, their own choice sticks.
-    if (!load(holiday.seen) && !params.get('accent')) {
-      root.dataset.accent = holiday.id;
-      save('theme-accent', holiday.id);
+    if (preview) {
+      // Show the previewed season, but save nothing, and take ?season off the address so a
+      // reload goes back to the real one.
+      if (!params.get('accent')) root.dataset.accent = holiday.id;
+      params.delete('season');
+      const rest = params.toString();
+      try { history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch (e) { /* ignore */ }
+    } else {
+      // Start everyone on the season's colour once; after that, their own choice sticks.
+      if (!load(holiday.seen) && !params.get('accent')) {
+        root.dataset.accent = holiday.id;
+        save('theme-accent', holiday.id);
+      }
+      save(holiday.seen, 'seen');
     }
-    save(holiday.seen, 'seen');
     // The decorations sit next to this file, so they're found from pages in any folder
     // (the home lab write-ups load it from two folders down).
     const here = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
@@ -124,8 +145,17 @@
           control.classList.add('open');
           return;
         }
+        // A preview swatch opens the page in that season (nothing saved). In a preview, the real
+        // season's swatch saves it and reloads into it.
+        if (a.opens) {
+          const url = new URL(location.href);
+          url.searchParams.set('season', a.opens);
+          location.href = url.href;
+          return;
+        }
+        if (!(preview && a.id === holiday.id)) save('theme-accent', a.id);  // a preview is never saved
+        if (a.back) { location.reload(); return; }
         root.dataset.accent = a.id;
-        save('theme-accent', a.id);
         swatches.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         control.classList.remove('open');
         // Picking a colour in light mode while it's on Charcoal switches it to Colours, so the
