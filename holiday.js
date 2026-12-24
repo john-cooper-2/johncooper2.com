@@ -1,8 +1,9 @@
 // holiday.js: the temporary Christmas theme's moving parts. theme.js loads it, with holiday.css,
-// until early January. It strings lights along the bottom of the menu bar and lets snow fall
-// behind the page content. Both only show while the "Christmas" colour is picked in the theme
-// control (holiday.css hides them otherwise), and the snow stops when it isn't, when the tab is
-// hidden, in Blueprint mode, and for visitors who ask their system for less motion.
+// until early January. It strings lights along the bottom of the menu bar, lets snow fall
+// behind the page content, drops the Santa hat onto the Ⅱ and turns the main page's "New" badge
+// into a Merry Christmas. The lights and snow only show while the "Christmas" colour is picked
+// in the theme control (holiday.css hides them otherwise), and the snow stops when it isn't,
+// when the tab is hidden, in Blueprint mode, and for visitors who ask their system for less motion.
 (function holiday() {
   const root = document.documentElement;
   const on = () => root.dataset.accent === 'holly' && root.dataset.blueprint !== 'on';
@@ -121,6 +122,82 @@
     run();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  // ---------- The hat lands on the Ⅱ ----------
+  // On the main page it lands on the big name in the header (the menu-bar logo is hidden until the
+  // name shrinks into it); elsewhere on the logo. It drops once the Ⅱ can be seen and the
+  // Christmas colour is on, so picking the colour later drops it then. After that it stays put.
+  function hat() {
+    const ii = document.querySelector('.hero h1 span') || document.querySelector('.brand span');
+    if (!ii) return;
+    // Any other Ⅱ (the main page's logo, which the name turns into) just wears it.
+    document.querySelectorAll('.brand span, .hero h1 span').forEach((el) => { if (el !== ii) el.classList.add('hat-on'); });
+    let landed = false;
+    const seen = () => {
+      for (let el = ii; el && el.nodeType === 1; el = el.parentElement) {
+        if (parseFloat(getComputedStyle(el).opacity) < 0.5) return false;
+      }
+      const box = ii.getBoundingClientRect();
+      if (!(box.width > 0 && box.bottom > 0 && box.top < innerHeight)) return false;
+      // On phones the Merry Christmas badge can sit over the Ⅱ: wait until it has gone.
+      const note = document.getElementById('new-badge');
+      if (note && !note.hidden) {
+        const r = note.getBoundingClientRect();
+        if (r.left < box.right + 8 && r.right > box.left - 8 && r.top < box.bottom && r.bottom > box.top - box.height) return false;
+      }
+      return true;
+    };
+    const check = () => {
+      if (!on()) { landed = false; ii.classList.remove('hat-land'); return; }
+      if (landed || !seen()) return;
+      landed = true;
+      ii.classList.add('hat-land');
+    };
+    // Cheap enough to look twice a second; the page may still be fading the name in.
+    setInterval(check, 500);
+    new MutationObserver(check).observe(root, { attributes: true, attributeFilter: ['data-accent', 'data-blueprint'] });
+    check();
+  }
+
+  // ---------- The "New" badge says Merry Christmas ----------
+  // The main page's badge normally points at the newest entry. Until the theme ends, it wishes
+  // the visitor a Merry Christmas instead, and clicking it picks the Christmas colour and rings
+  // its candy-cane swatch, so they can see where to change it back.
+  function badge() {
+    const box = document.getElementById('new-badge');
+    const link = document.getElementById('new-badge-link');
+    const text = document.getElementById('new-badge-text');
+    if (!box || !link || !text) return;
+    const MESSAGE = 'Merry Christmas!';
+    box.classList.add('xmas');
+    link.href = '#';
+    link.title = 'Show the Christmas theme';
+    const say = () => { if (text.textContent !== MESSAGE) text.textContent = MESSAGE; };
+    say();
+    // The main page's own script fills the badge in too, sometimes after this runs.
+    new MutationObserver(say).observe(text, { childList: true, characterData: true, subtree: true });
+    // Caught on the way down to the link, so the page's own "scroll to the newest entry" doesn't run.
+    box.addEventListener('click', (event) => {
+      if (!link.contains(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const swatch = document.querySelector('.swatches button[data-accent="holly"]');
+      if (!swatch) return;
+      // Without hover, the first tap on a folded colour list only opens it, so tap again if needed.
+      if (!on()) swatch.click();
+      if (!on()) swatch.click();
+      // On phones the colours live in the pull-out tab at the bottom left: slide it out for a moment.
+      const tab = document.querySelector('.light-style');
+      if (tab && tab.contains(swatch)) {
+        tab.classList.add('peek');
+        setTimeout(() => tab.classList.remove('peek'), 3000);
+      }
+      swatch.classList.remove('xmas-ring');
+      void swatch.offsetWidth;
+      swatch.classList.add('xmas-ring');
+    }, true);
+  }
+
+  const ready = () => { start(); hat(); badge(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+  else ready();
 })();
