@@ -170,26 +170,35 @@ html.theme-resume:is([data-accent="holly"], [data-accent="newyear"]) .theme-cont
 
 /* ---------- New Year easter egg ----------
    One phrase in the main page's About section, "pursue my passion again" (the move back into
-   tech), shimmers gold with a sparkle while the New Year colour is on. Hovering or tapping it
-   shows a bubble (holiday.js). Everywhere else it's plain text. */
-html.theme-resume[data-accent="newyear"] .ny-egg {
-  font-weight: 600; cursor: help; white-space: nowrap;
+   tech). It looks like plain text until it's tapped or clicked: then it shimmers gold with a
+   sparkle and a bubble, and another tap puts it back (holiday.js adds .ny-lit). During New Year,
+   with its colour on, it's lit from the start. */
+.ny-egg.ny-toggle { cursor: pointer; border-radius: 3px; white-space: nowrap; }  /* one line, so the sparkle sits at its end */
+.ny-egg.ny-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ny-egg { position: relative; }
+.ny-egg.ny-lit {
   background: linear-gradient(100deg, #f59e0b 0%, #fde68a 25%, #fbbf24 45%, #a5b4fc 60%, #fbbf24 75%, #f59e0b 100%);
   background-size: 250% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: ny-shimmer 3.2s linear infinite;
+  --accent: #fbbf24;  /* callout.js colours the bubble from its target's accent, so it's gold too */
 }
-html.theme-resume[data-mode="light"][data-accent="newyear"] .ny-egg {
+html[data-mode="light"] .ny-egg.ny-lit {
+  --accent: #b45309;
   background-image: linear-gradient(100deg, #b45309 0%, #d97706 25%, #92400e 45%, #4338ca 60%, #b45309 75%, #b45309 100%);
 }
-html.theme-resume[data-accent="newyear"] .ny-egg::after {
-  content: "\2726"; margin-left: 3px; font-size: 0.75em; vertical-align: super;
-  color: #fbbf24; -webkit-text-fill-color: #fbbf24;
+.ny-egg.ny-lit::after {
+  content: "\2726"; position: absolute; right: -0.7em; top: -0.45em; font-size: 0.75em; line-height: 1;
+  color: #fbbf24; -webkit-text-fill-color: #fbbf24; pointer-events: none;  /* outside the line, so nothing moves */
 }
-html.theme-resume[data-mode="light"][data-accent="newyear"] .ny-egg::after { color: #d97706; -webkit-text-fill-color: #d97706; }
-html.theme-resume[data-accent="newyear"] .ny-egg:focus-visible { outline: 2px solid var(--hol-2); outline-offset: 2px; border-radius: 3px; }
+html[data-mode="light"] .ny-egg.ny-lit::after { color: #d97706; -webkit-text-fill-color: #d97706; }
+/* A little pop of gold and indigo confetti when it lights up. */
+.ny-pop {
+  position: absolute; left: 50%; top: 50%; width: 5px; height: 8px; border-radius: 1px;
+  pointer-events: none; -webkit-text-fill-color: initial;
+}
 @keyframes ny-shimmer { to { background-position: -250% 0; } }
-@media (prefers-reduced-motion: reduce) { .ny-egg { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ny-egg.ny-lit { animation: none !important; } }
 @media print { .ny-egg { color: inherit !important; background: none !important; } .ny-egg::after { content: none !important; } }
 html[data-blueprint="on"] .ny-egg { color: inherit !important; background: none !important; animation: none !important; }
 html[data-blueprint="on"] .ny-egg::after { content: none !important; }
