@@ -1,0 +1,86 @@
+/* ==========================================================================
+   holiday.css: the temporary Christmas theme. theme.js loads it (and holiday.js) until early
+   January and adds a "Christmas" colour to the theme control. Everything here only applies while
+   that colour is picked (<html data-accent="holly">), and none of it shows in Blueprint mode or
+   when a page is printed or saved as a PDF.
+   ========================================================================== */
+
+/* The colour: holly red, with a dim shade for the quieter marks. */
+html.theme-resume { --c-holly: #f87171; --c-holly-dim: #7f1d1d; }
+html.theme-resume[data-mode="light"] { --c-holly: #b91c1c; --c-holly-dim: #fca5a5; }
+html.theme-resume[data-accent="holly"] { --accent: var(--c-holly); --accent-dim: var(--c-holly-dim); --holly-green: #22c55e; }
+html.theme-resume[data-mode="light"][data-accent="holly"] { --holly-green: #15803d; }
+
+/* Its swatch in the theme control is a candy cane. */
+.theme-control .swatches button[data-accent="holly"] {
+  background: repeating-linear-gradient(45deg, #dc2626 0 3px, #ffffff 3px 6px);
+}
+
+/* ---------- Lights strung along the bottom of the menu bar (drawn by holiday.js) ---------- */
+.xmas-lights { display: none; }
+html.theme-resume[data-accent="holly"] .xmas-lights {
+  display: block; position: absolute; left: 0; right: 0; top: 100%; height: 26px; margin-top: -4px;
+  pointer-events: none; overflow: visible; z-index: 1;
+}
+html.theme-resume[data-accent="holly"] .topbar { position: relative; z-index: 10; }  /* the Recruiter view's bar */
+.xmas-lights svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.xmas-lights .wire { fill: none; stroke: #14532d; stroke-width: 1.5; }
+.xmas-lights .cap { fill: #3f3f46; }
+.xmas-lights .bulb {
+  fill: currentColor;
+  filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 7px currentColor);
+  animation: xmas-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; filter: none; }
+}
+
+/* ---------- A Santa hat on the logo's Ⅱ ---------- */
+html.theme-resume[data-accent="holly"] .brand span { position: relative; display: inline-block; }
+html.theme-resume[data-accent="holly"] .brand span::before {
+  content: ""; position: absolute; left: -0.28em; top: -0.62em; width: 1.05em; height: 0.84em;
+  transform: rotate(-14deg); pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath fill='%23dc2626' d='M6 24C8 12 15 5 25 5c6 0 10 5 11 12l-4 1c-1-4-3-6-6-6 2 4 3 8 3 12z'/%3E%3Crect fill='%23fff' x='3' y='21' width='29' height='8' rx='4'/%3E%3Ccircle fill='%23fff' cx='35' cy='19' r='4'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* ---------- Candy-cane stripes ---------- */
+/* The resume-style section headings: the rule after the title becomes a candy cane, and the
+   square in front a green bauble. */
+html.theme-resume[data-accent="holly"] h2::after,
+html.theme-resume[data-accent="holly"] #portfolio-view h1::after {
+  height: 4px; border-radius: 2px; opacity: 0.85;
+  background: repeating-linear-gradient(-45deg, var(--c-holly) 0 6px, #f4f4f5 6px 12px);
+}
+html.theme-resume[data-accent="holly"] h2::before,
+html.theme-resume[data-accent="holly"] #portfolio-view h1::before {
+  background: var(--holly-green); border-radius: 50%; width: 9px; height: 9px;
+}
+/* Main buttons get soft stripes. */
+html.theme-resume[data-accent="holly"] :is(.btn.primary, .btn-primary) {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 10px, rgba(255, 255, 255, 0.16) 10px 20px);
+}
+/* The theme control's pill gets a candy-cane edge. */
+html.theme-resume[data-accent="holly"] .theme-control:not(.merged) {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--bg-raised), var(--bg-raised)) padding-box,
+    repeating-linear-gradient(45deg, #dc2626 0 5px, #ffffff 5px 10px) border-box;
+}
+
+/* ---------- Snow (a canvas behind the page content, drawn by holiday.js) ---------- */
+.xmas-snow { display: none; }
+html.theme-resume[data-accent="holly"] .xmas-snow {
+  display: block; position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: -1;  /* behind the page content, so it never falls across text */
+}
+
+/* Hidden in Blueprint mode, and when printing or saving a PDF. */
+html[data-blueprint="on"] :is(.xmas-lights, .xmas-snow),
+html[data-blueprint="on"] .brand span::before { display: none !important; }
+@media print {
+  :is(.xmas-lights, .xmas-snow), .brand span::before { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-lights .bulb { animation: none; }
+}
