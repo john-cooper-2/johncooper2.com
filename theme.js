@@ -22,10 +22,9 @@
   // headings, and snow or fireworks). Every visitor starts on each season's colour once, even if
   // they picked another colour before. When a season ends its colour disappears by itself, and
   // anyone still on it goes back to the default colour. Dates are the visitor's own time.
-  // ?holiday=off hides them. Until New Year starts, its colour is also offered as a preview: picking
-  // it reloads the page with ?season=newyear, which shows New Year without saving anything, then
-  // takes ?season off the address so a reload goes back to Christmas. Christmas stays everyone's
-  // colour until January 1, when New Year takes over for real. To remove the themes for good,
+  // Christmas is everyone's colour until January 1, when New Year takes over. ?holiday=off hides
+  // them; ?season=newyear shows New Year early, for testing, without saving anything, and takes
+  // ?season off the address so a reload goes back to Christmas. To remove the themes for good,
   // delete this block, the loader below, holiday.css, holiday.js and the "holly" and "newyear"
   // rows in each page's styles.
   const SEASONS = [
@@ -41,10 +40,7 @@
   const preview = Boolean(asked && asked !== current);  // a season shown early: nothing is saved
   if (current) ACCENTS.push({ id: current.id, label: current.label, back: preview });
   if (preview) ACCENTS.push({ id: asked.id, label: asked.label + ' (preview)' });
-  // While it's Christmas, New Year can be previewed from its own swatch.
-  const later = !off && !preview && current && SEASONS[SEASONS.indexOf(current) + 1];
-  if (later) ACCENTS.push({ id: later.id, label: later.label + ' (preview)', opens: later.id });
-  const ids = ACCENTS.filter((a) => !a.opens).map((a) => a.id);  // a preview swatch is never a saved choice
+  const ids = ACCENTS.map((a) => a.id);
   const root = document.documentElement;
   const load = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch (e) { /* storage blocked */ } };
@@ -145,14 +141,7 @@
           control.classList.add('open');
           return;
         }
-        // A preview swatch opens the page in that season (nothing saved). In a preview, the real
-        // season's swatch saves it and reloads into it.
-        if (a.opens) {
-          const url = new URL(location.href);
-          url.searchParams.set('season', a.opens);
-          location.href = url.href;
-          return;
-        }
+        // In a preview, the real season's swatch saves it and reloads into it.
         if (!(preview && a.id === holiday.id)) save('theme-accent', a.id);  // a preview is never saved
         if (a.back) { location.reload(); return; }
         root.dataset.accent = a.id;
