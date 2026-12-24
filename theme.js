@@ -17,16 +17,24 @@
     { id: 'green', label: 'Green' },
     { id: 'violet', label: 'Violet' },
   ];
-  // Christmas (temporary): a red "holly" colour that also turns on the decorations in holiday.css
-  // and holiday.js (lights on the menu bar, a hat on the logo, candy-cane stripes, snow). It's on
-  // the list until HOLIDAY_END, and every visitor starts on it once, even if they picked another
-  // colour before. After the end date it disappears by itself, and anyone still on it goes back to
-  // the default colour. ?holiday=off hides it, for testing. To remove it for good, delete this
-  // block, the loader below, holiday.css, holiday.js and the "holly" rows in each page's styles.
-  const HOLIDAY_END = new Date(2027, 0, 7);  // shown up to and including January 6, 2027
+  // Holiday themes (temporary): while a season is on, its colour joins the list and turns on the
+  // decorations in holiday.css and holiday.js (lights on the menu bar, a hat on the logo, striped
+  // headings, and snow or fireworks). Every visitor starts on each season's colour once, even if
+  // they picked another colour before. When a season ends its colour disappears by itself, and
+  // anyone still on it goes back to the default colour. Dates are the visitor's own time.
+  // ?holiday=off hides them and ?season=newyear (or holly) shows one early, for testing. To remove
+  // them for good, delete this block, the loader below, holiday.css, holiday.js and the "holly"
+  // and "newyear" rows in each page's styles.
+  const SEASONS = [
+    { id: 'holly', label: 'Christmas', seen: 'theme-holiday-2026', until: new Date(2027, 0, 1) },  // through December 31, 2026
+    { id: 'newyear', label: 'New Year', seen: 'theme-newyear-2027', from: new Date(2027, 0, 1), until: new Date(2027, 0, 4) },  // January 1 to 3, 2027
+  ];
   const params = new URLSearchParams(location.search);
-  const holiday = Date.now() < HOLIDAY_END && params.get('holiday') !== 'off';
-  if (holiday) ACCENTS.push({ id: 'holly', label: 'Christmas' });
+  const now = Date.now();
+  const holiday = params.get('holiday') === 'off' ? null
+    : SEASONS.find((x) => x.id === params.get('season'))
+      || SEASONS.find((x) => (!x.from || now >= x.from) && now < x.until);
+  if (holiday) ACCENTS.push({ id: holiday.id, label: holiday.label });
   const ids = ACCENTS.map((a) => a.id);
   const root = document.documentElement;
   const load = (key) => { try { return localStorage.getItem(key); } catch (e) { return null; } };
@@ -38,12 +46,13 @@
   root.dataset.mode = pick(params.get('mode'), load('theme-mode'), MODE, ['dark', 'light']);
   root.dataset.accent = pick(params.get('accent'), load('theme-accent'), ACCENT, ids);
   if (holiday) {
-    // Start everyone on Christmas once; after that, their own choice sticks.
-    if (!load('theme-holiday-2026') && !params.get('accent')) {
-      root.dataset.accent = 'holly';
-      save('theme-accent', 'holly');
+    root.dataset.season = holiday.id;
+    // Start everyone on the season's colour once; after that, their own choice sticks.
+    if (!load(holiday.seen) && !params.get('accent')) {
+      root.dataset.accent = holiday.id;
+      save('theme-accent', holiday.id);
     }
-    save('theme-holiday-2026', 'seen');
+    save(holiday.seen, 'seen');
     // The decorations sit next to this file, so they're found from pages in any folder
     // (the home lab write-ups load it from two folders down).
     const here = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : '';
