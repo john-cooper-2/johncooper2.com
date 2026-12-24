@@ -94,8 +94,10 @@
     });
     const tick = () => {
       ctx.clearRect(0, 0, w, h);
-      // White on the dark theme; a cool grey on light mode's white page, so it can be seen.
-      const shade = root.dataset.mode === 'light' ? '148, 163, 184' : '255, 255, 255';
+      // White on the dark theme; an icy blue on light mode's white page, a little bigger and
+      // stronger so it can be seen.
+      const light = root.dataset.mode === 'light';
+      const shade = light ? '96, 140, 200' : '255, 255, 255';
       for (const f of flakes) {
         f.y += f.fall * (f.r / 2);
         f.sway += 0.012;
@@ -104,8 +106,8 @@
         if (f.x < -6) f.x = w + 6;
         if (f.x > w + 6) f.x = -6;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${shade}, ${f.alpha})`;
+        ctx.arc(f.x, f.y, light ? f.r + 0.6 : f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${shade}, ${light ? Math.min(1, f.alpha + 0.3) : f.alpha})`;
         ctx.fill();
       }
       frame = requestAnimationFrame(tick);
