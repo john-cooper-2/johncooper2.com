@@ -87,7 +87,7 @@ html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent
 html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .project),
 html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .card),
 html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .tag),
-html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .chip),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .chip):not(.filters *),
 html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .roadblock),
 html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .ach),
 html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .author-note),
@@ -105,7 +105,7 @@ html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent
 html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .project),
 html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .card),
 html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .tag),
-html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .chip),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .chip):not(.filters *),
 html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .roadblock),
 html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .ach),
 html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .author-note),
@@ -159,6 +159,38 @@ html.theme-resume[data-accent="holly"] .theme-control:not(.merged) {
   0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.9); }
   100% { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
 }
+
+/* ---------- Light mode, turned up ----------
+   On a white page the red, green and white barely show, so light mode (Colours) gets more:
+   a faint red and green glow behind the page, cards tinted with their colour and topped with a
+   stripe of it, coloured tags, and a red-and-green candy cane after each heading. */
+html.theme-resume[data-mode="light"][data-accent="holly"]:not([data-light-accent="mono"]) body {
+  background:
+    radial-gradient(ellipse 70% 45% at 8% 0%, rgba(220, 38, 38, 0.16), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 96% 35%, rgba(22, 163, 74, 0.15), transparent 70%),
+    radial-gradient(ellipse 65% 45% at 25% 100%, rgba(220, 38, 38, 0.10), transparent 70%),
+    #fffdfb;
+  background-attachment: fixed;
+}
+html.theme-resume[data-mode="light"][data-accent="holly"]:not([data-light-accent="mono"]) :is(.stat, .cert, .card, .project, .roadblock, .ach, .author-note, .tech, .pin-card, .window) {
+  /* !important because the pages' own light-mode card rules are more specific (one uses an id). */
+  background-color: color-mix(in srgb, var(--accent) 8%, #ffffff) !important;
+  background-image: linear-gradient(var(--accent), var(--accent)) !important;
+  background-size: 100% 4px !important; background-repeat: no-repeat !important;
+  border-color: color-mix(in srgb, var(--accent) 35%, #ffffff) !important;
+}
+/* (Not the roadmap's track filters, which wear their own track's colour.) */
+html.theme-resume[data-mode="light"][data-accent="holly"]:not([data-light-accent="mono"]) :is(.tag, .chip):not(.filters *) {
+  background: color-mix(in srgb, var(--accent) 12%, #ffffff);
+  border-color: color-mix(in srgb, var(--accent) 40%, #ffffff);
+  color: var(--accent);
+}
+html.theme-resume[data-mode="light"][data-accent="holly"]:not([data-light-accent="mono"]) h2::after,
+html.theme-resume[data-mode="light"][data-accent="holly"]:not([data-light-accent="mono"]) #portfolio-view h1::after {
+  height: 5px; opacity: 1;
+  background: repeating-linear-gradient(-45deg, #dc2626 0 6px, #ffffff 6px 9px, #16a34a 9px 15px, #ffffff 15px 18px);
+}
+html.theme-resume[data-mode="light"][data-accent="holly"]:not([data-light-accent="mono"]) h2 { color: var(--accent); }
 
 /* ---------- Snow (a canvas behind the page content, drawn by holiday.js) ---------- */
 .xmas-snow { display: none; }
