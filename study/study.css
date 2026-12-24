@@ -1546,6 +1546,7 @@ html.theme-resume[data-mode="light"][data-accent="amber"] :is(.site-nav, .block-
 html.theme-resume[data-mode="light"][data-accent="green"] :is(.site-nav, .block-code, .syntax-card, .term-out, .terminal)  { --accent: #4ade80; --accent-dim: #14532d; }
 html.theme-resume[data-mode="light"][data-accent="violet"] :is(.site-nav, .block-code, .syntax-card, .term-out, .terminal) { --accent: #a78bfa; --accent-dim: #4c3a7a; }
 html.theme-resume[data-mode="light"][data-accent="holly"] :is(.site-nav, .block-code, .syntax-card, .term-out, .terminal)  { --accent: #f87171; --accent-dim: #7f1d1d; }  /* Christmas, temporary (holiday.css) */
+html.theme-resume[data-mode="light"][data-accent="newyear"] :is(.site-nav, .block-code, .syntax-card, .term-out, .terminal) { --accent: #fbbf24; --accent-dim: #78350f; }  /* New Year, temporary (holiday.css) */
 html.theme-resume[data-mode="light"][data-light-accent="mono"] :is(.site-nav, .block-code, .syntax-card, .term-out, .terminal) { --accent: #ffffff; --accent-dim: #71717a; }
 html.theme-resume[data-mode="light"] .window { box-shadow: 0 20px 60px var(--shadow); }
 /* Colours picked for a dark canvas, darkened so they read on the light one. */
