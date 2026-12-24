@@ -279,25 +279,65 @@
   }
 
   // ---------- New Year easter egg ----------
-  // One phrase on the main page (.ny-egg) shimmers while the New Year colour is on (holiday.css).
-  // Here it gets its bubble (callout.js), and becomes focusable so a tap or Tab shows it too.
-  // Off again when another colour is picked.
+  // One phrase on the main page (.ny-egg) is a toggle of its own: a tap, click, Enter or Space
+  // lights it up (holiday.css: a gold shimmer and a sparkle), pops a little confetti and shows a
+  // bubble (callout.js); another puts it back. Nothing is saved, so a reload starts it plain.
+  // During New Year, with its colour on, it's lit from the start.
   function egg() {
     const egg = document.querySelector('.ny-egg');
-    if (!egg || season !== 'newyear') return;
-    const set = () => {
-      if (on()) {
-        egg.dataset.calloutHover = 'The best resolution I ever kept.';
+    if (!egg) return;
+    const BUBBLE = 'The best resolution I ever kept.';
+    egg.classList.add('ny-toggle');
+    egg.tabIndex = 0;
+    egg.setAttribute('role', 'button');
+    let picked = null;  // the visitor's own toggle, once they've used it
+    const set = (show) => {
+      egg.classList.toggle('ny-lit', show);
+      egg.setAttribute('aria-pressed', String(show));
+      if (show) {
+        egg.dataset.calloutHover = BUBBLE;
         egg.dataset.calloutSide = 'top';
-        egg.tabIndex = 0;
       } else {
         delete egg.dataset.calloutHover;
         delete egg.dataset.calloutSide;
-        egg.removeAttribute('tabindex');
       }
     };
-    new MutationObserver(set).observe(root, { attributes: true, attributeFilter: ['data-accent', 'data-blueprint'] });
-    set();
+    const auto = () => { if (picked === null) set(season === 'newyear' && on()); };
+    const pop = () => {
+      if (calm.matches || !egg.animate) return;
+      const colours = ['#fbbf24', '#fde68a', '#f59e0b', '#a5b4fc', '#818cf8', '#e5e7eb'];
+      for (let i = 0; i < 16; i++) {
+        const bit = document.createElement('span');
+        bit.className = 'ny-pop';
+        bit.setAttribute('aria-hidden', 'true');
+        bit.style.background = pick(colours);
+        egg.appendChild(bit);
+        const angle = Math.random() * Math.PI * 2;
+        const far = 30 + Math.random() * 40;
+        const x = Math.cos(angle) * far;
+        const y = Math.sin(angle) * far * 0.7 - 10;
+        bit.animate([
+          { transform: 'translate(-50%, -50%) rotate(0deg)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${Math.random() * 540 - 270}deg)`, opacity: 1, offset: 0.6 },
+          { transform: `translate(calc(-50% + ${x * 1.1}px), calc(-50% + ${y + 26}px)) rotate(${Math.random() * 720 - 360}deg)`, opacity: 0 },
+        ], { duration: 900 + Math.random() * 300, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' }).onfinish = () => bit.remove();
+      }
+    };
+    const flip = () => {
+      picked = !egg.classList.contains('ny-lit');
+      set(picked);
+      if (picked) {
+        pop();
+        // Show the bubble now, without waiting for the pointer to leave and come back.
+        egg.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      }
+    };
+    egg.addEventListener('click', flip);
+    egg.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); flip(); }
+    });
+    new MutationObserver(auto).observe(root, { attributes: true, attributeFilter: ['data-accent', 'data-blueprint'] });
+    auto();
   }
 
   const ready = () => { lights(); sky(); hat(); badge(); egg(); };
