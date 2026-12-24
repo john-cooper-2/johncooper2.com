@@ -36,13 +36,89 @@ html.theme-resume[data-accent="holly"] .topbar { position: relative; z-index: 10
   50% { opacity: 0.35; filter: none; }
 }
 
-/* ---------- A Santa hat on the logo's Ⅱ ---------- */
-html.theme-resume[data-accent="holly"] .brand span { position: relative; display: inline-block; }
-html.theme-resume[data-accent="holly"] .brand span::before {
+/* ---------- A Santa hat on the Ⅱ ----------
+   On the menu-bar logo, and on the main page's big "John Cooper II" (which shrinks into the logo
+   as you scroll, taking the hat with it). holiday.js adds .hat-land once the Ⅱ can be seen, so
+   the hat drops onto it, bounces once and stays put; any other Ⅱ on the page gets .hat-on and
+   just wears it. */
+html.theme-resume[data-accent="holly"] :is(.brand, .hero h1) span { position: relative; display: inline-block; }
+html.theme-resume[data-accent="holly"] :is(.brand, .hero h1) span::before {
   content: ""; position: absolute; left: -0.28em; top: -0.62em; width: 1.05em; height: 0.84em;
-  transform: rotate(-14deg); pointer-events: none;
+  transform: rotate(-14deg); transform-origin: 40% 90%; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath fill='%23dc2626' d='M6 24C8 12 15 5 25 5c6 0 10 5 11 12l-4 1c-1-4-3-6-6-6 2 4 3 8 3 12z'/%3E%3Crect fill='%23fff' x='3' y='21' width='29' height='8' rx='4'/%3E%3Ccircle fill='%23fff' cx='35' cy='19' r='4'/%3E%3C/svg%3E") no-repeat center / contain;
 }
+
+/* Hidden until it drops in. */
+html.theme-resume[data-accent="holly"] :is(.brand, .hero h1) span:not(.hat-land, .hat-on)::before { opacity: 0; }
+html.theme-resume[data-accent="holly"] :is(.brand, .hero h1) span.hat-land::before {
+  animation: hat-land 1.1s cubic-bezier(0.45, 0, 0.6, 1) 0.25s both;
+}
+@keyframes hat-land {
+  0%   { transform: translate(0.5em, -3em) rotate(-75deg); opacity: 0; }
+  12%  { opacity: 1; }
+  58%  { transform: translate(0, 0) rotate(-4deg); }
+  72%  { transform: translate(0, -0.22em) rotate(-20deg); }
+  86%  { transform: translate(0, 0) rotate(-11deg); }
+  100% { transform: translate(0, 0) rotate(-14deg); opacity: 1; }
+}
+
+/* ---------- Red, green and white ----------
+   Repeated parts take turns: every second one is green and every third white (a dark grey on
+   light mode's white page), so the page isn't all red. Each one just changes the accent colour
+   for itself and what's inside it. Not in light mode's Charcoal style, which has no colours. */
+html.theme-resume[data-accent="holly"] {
+  --xm-green: #4ade80; --xm-green-dim: #14532d;
+  --xm-white: #f4f4f5; --xm-white-dim: #71717a;
+  --bauble: var(--holly-green);
+}
+html.theme-resume[data-mode="light"][data-accent="holly"] {
+  --xm-green: #15803d; --xm-green-dim: #86efac;
+  --xm-white: #3f3f46; --xm-white-dim: #a1a1aa;
+}
+/* Light mode's charcoal bars (the menu bar, the main page's header) keep the bright shades. */
+html.theme-resume[data-mode="light"][data-accent="holly"] :is(nav, .hero, .site-nav, .topbar, .section-wheel.on-band) {
+  --xm-green: #4ade80; --xm-green-dim: #14532d; --xm-white: #f4f4f5; --xm-white-dim: #71717a;
+}
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of section),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .era),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .slide),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .stat),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .cert),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .project),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .card),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .tag),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .chip),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .roadblock),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .ach),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .author-note),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .tech),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .cmd),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n+2 of .topic-list > li),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) .terminal :nth-child(3n+2 of .done) {
+  --accent: var(--xm-green); --accent-dim: var(--xm-green-dim); --bauble: var(--c-holly);
+}
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of section),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .era),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .slide),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .stat),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .cert),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .project),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .card),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .tag),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .chip),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .roadblock),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .ach),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .author-note),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .tech),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .cmd),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :nth-child(3n of .topic-list > li),
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) .terminal :nth-child(3n of .done) {
+  --accent: var(--xm-white); --accent-dim: var(--xm-white-dim);
+}
+/* The header's role line is green, the second button green, and menu links turn green on hover. */
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) .hero .role { color: var(--xm-green); }
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) .btn:not(.primary) { --accent: var(--xm-green); }
+html.theme-resume[data-accent="holly"]:not([data-mode="light"][data-light-accent="mono"]) :is(nav, .site-nav) ul a:hover { color: var(--xm-green); }
 
 /* ---------- Candy-cane stripes ---------- */
 /* The resume-style section headings: the rule after the title becomes a candy cane, and the
@@ -54,7 +130,7 @@ html.theme-resume[data-accent="holly"] #portfolio-view h1::after {
 }
 html.theme-resume[data-accent="holly"] h2::before,
 html.theme-resume[data-accent="holly"] #portfolio-view h1::before {
-  background: var(--holly-green); border-radius: 50%; width: 9px; height: 9px;
+  background: var(--bauble); border-radius: 50%; width: 9px; height: 9px;
 }
 /* Main buttons get soft stripes. */
 html.theme-resume[data-accent="holly"] :is(.btn.primary, .btn-primary) {
@@ -68,6 +144,22 @@ html.theme-resume[data-accent="holly"] .theme-control:not(.merged) {
     repeating-linear-gradient(45deg, #dc2626 0 5px, #ffffff 5px 10px) border-box;
 }
 
+/* ---------- The main page's "New" badge says Merry Christmas (holiday.js) ---------- */
+.new-badge.xmas {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--bg-raised), var(--bg-raised)) padding-box,
+    repeating-linear-gradient(45deg, #dc2626 0 6px, #ffffff 6px 12px, #16a34a 12px 18px, #ffffff 18px 24px) border-box;
+}
+.new-badge.xmas a { color: var(--c-holly); font-weight: 700; }
+.new-badge.xmas .dot { background: var(--holly-green, #22c55e); }
+/* Clicking it rings the candy-cane swatch in the theme control. */
+.theme-control .swatches button.xmas-ring { animation: xmas-ring 0.9s ease-out 3; }
+@keyframes xmas-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.9); }
+  100% { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
+}
+
 /* ---------- Snow (a canvas behind the page content, drawn by holiday.js) ---------- */
 .xmas-snow { display: none; }
 html.theme-resume[data-accent="holly"] .xmas-snow {
@@ -77,10 +169,10 @@ html.theme-resume[data-accent="holly"] .xmas-snow {
 
 /* Hidden in Blueprint mode, and when printing or saving a PDF. */
 html[data-blueprint="on"] :is(.xmas-lights, .xmas-snow),
-html[data-blueprint="on"] .brand span::before { display: none !important; }
+html[data-blueprint="on"] :is(.brand, .hero h1) span::before { display: none !important; }
 @media print {
-  :is(.xmas-lights, .xmas-snow), .brand span::before { display: none !important; }
+  :is(.xmas-lights, .xmas-snow), :is(.brand, .hero h1) span::before { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .xmas-lights .bulb { animation: none; }
+  .xmas-lights .bulb, :is(.brand, .hero h1) span.hat-land::before { animation: none !important; }
 }
