@@ -3,9 +3,10 @@
 // Christmas or "newyear" for New Year. It strings lights along the bottom of the menu bar, fills
 // the sky behind the page (snow at Christmas, confetti and fireworks at New Year), drops a hat
 // onto the Ⅱ (Santa's, or a party hat) and turns the main page's "New" badge into the season's
-// greeting. All of it only shows while the season's colour is picked in the theme control
-// (holiday.css hides it otherwise), and the sky stops when it isn't, when the tab is hidden, in
-// Blueprint mode, and for visitors who ask their system for less motion.
+// greeting; at New Year it also lights up a small easter egg on the main page. All of it only
+// shows while the season's colour is picked in the theme control (holiday.css hides it
+// otherwise), and the sky stops when it isn't, when the tab is hidden, in Blueprint mode, and for
+// visitors who ask their system for less motion.
 (function holiday() {
   const root = document.documentElement;
   const season = root.dataset.season;
@@ -277,7 +278,29 @@
     }, true);
   }
 
-  const ready = () => { lights(); sky(); hat(); badge(); };
+  // ---------- New Year easter egg ----------
+  // One phrase on the main page (.ny-egg) shimmers while the New Year colour is on (holiday.css).
+  // Here it gets its bubble (callout.js), and becomes focusable so a tap or Tab shows it too.
+  // Off again when another colour is picked.
+  function egg() {
+    const egg = document.querySelector('.ny-egg');
+    if (!egg || season !== 'newyear') return;
+    const set = () => {
+      if (on()) {
+        egg.dataset.calloutHover = 'The best resolution I ever kept.';
+        egg.dataset.calloutSide = 'top';
+        egg.tabIndex = 0;
+      } else {
+        delete egg.dataset.calloutHover;
+        delete egg.dataset.calloutSide;
+        egg.removeAttribute('tabindex');
+      }
+    };
+    new MutationObserver(set).observe(root, { attributes: true, attributeFilter: ['data-accent', 'data-blueprint'] });
+    set();
+  }
+
+  const ready = () => { lights(); sky(); hat(); badge(); egg(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
   else ready();
 })();
