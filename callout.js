@@ -30,6 +30,10 @@
 //
 // The target gets a "calloutshow" event when its bubble appears and "callouthide"
 // when it goes (both bubble up), for scripts that need to react.
+//
+// 3. From a script: window.callout.show(target, text, ms) shows a bubble right away for ms
+//    milliseconds (default 4000), whether or not the mouse is over the target, and
+//    window.callout.hide(target) takes it away early. (The New Year easter egg uses this.)
 // ==========================================================================
 (function callouts() {
   const DELAY = 1500;           // ms after page load before a timed hint appears
@@ -301,4 +305,14 @@
   }
   if (document.readyState === 'complete') start();
   else window.addEventListener('load', start);
+
+  // ---------- 3. From a script ----------
+  window.callout = {
+    show(target, text, ms) {
+      show(target, text, 'script');
+      const me = active;
+      me.timer = setTimeout(() => { if (active === me) hide(); }, ms || 4000);
+    },
+    hide(target) { if (active && active.target === target) hide(); },
+  };
 })();

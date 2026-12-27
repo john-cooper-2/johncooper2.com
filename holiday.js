@@ -9,7 +9,10 @@
 // visitors who ask their system for less motion.
 (function holiday() {
   const root = document.documentElement;
-  const season = root.dataset.season;
+  // The season the page loaded in. The New Year easter egg can switch to New Year for a while
+  // (useSeason below), so season and S can change after this.
+  const home = root.dataset.season;
+  let season = home;
   const SEASONS = {
     holly: {
       lights: ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#f472b6'],
@@ -25,8 +28,17 @@
       light: ['#d97706', '#b45309', '#4f46e5', '#6366f1', '#9ca3af'],
     },
   };
-  const S = SEASONS[season];
+  let S = SEASONS[season];
   if (!S) return;
+  // Each part that depends on the season adds a function here to redo itself when it changes.
+  const redraws = [];
+  function useSeason(id) {
+    if (!SEASONS[id] || id === season) return;
+    season = id;
+    S = SEASONS[id];
+    root.dataset.season = id;
+    redraws.forEach((f) => f());
+  }
   const on = () => root.dataset.accent === season && root.dataset.blueprint !== 'on';
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const NS = 'http://www.w3.org/2000/svg';
@@ -77,6 +89,7 @@
       strand.replaceChildren(svg);
     };
     draw();
+    redraws.push(draw);  // the bulbs take the season's colours
     let last = bar.clientWidth;
     new ResizeObserver(() => { if (bar.clientWidth !== last) { last = bar.clientWidth; draw(); } }).observe(bar);
   }
@@ -198,6 +211,8 @@
       if (!go && frame) { cancelAnimationFrame(frame); frame = 0; sparks = []; ctx.clearRect(0, 0, w, h); }
     };
     window.addEventListener('resize', () => { if (frame) size(); });
+    // A new season: start a fresh sky (snow and confetti fall differently).
+    redraws.push(() => { pieces = []; sparks = []; if (frame) size(); });
     document.addEventListener('visibilitychange', run);
     calm.addEventListener('change', run);
     new MutationObserver(run).observe(root, { attributes: true, attributeFilter: ['data-accent', 'data-blueprint'] });
@@ -251,9 +266,12 @@
     if (!box || !link || !text) return;
     box.classList.add('hol');
     link.href = '#';
-    link.title = S.title;
-    const say = () => { if (text.textContent !== S.greeting) text.textContent = S.greeting; };
+    const say = () => {
+      link.title = S.title;
+      if (text.textContent !== S.greeting) text.textContent = S.greeting;
+    };
     say();
+    redraws.push(say);
     // The main page's own script fills the badge in too, sometimes after this runs.
     new MutationObserver(say).observe(text, { childList: true, characterData: true, subtree: true });
     // Caught on the way down to the link, so the page's own "scroll to the newest entry" doesn't run.
@@ -279,19 +297,27 @@
   }
 
   // ---------- New Year easter egg ----------
-  // One phrase on the main page (.ny-egg) is a toggle of its own: a tap, click, Enter or Space
-  // lights it up (holiday.css: a gold shimmer and a sparkle), pops a little confetti and shows a
-  // bubble (callout.js); another puts it back. Nothing is saved, so a reload starts it plain.
-  // During New Year, with its colour on, it's lit from the start.
+  // One phrase on the main page (.ny-egg) is an on/off switch for the whole New Year theme. While
+  // it's off, a small gold glint runs across it every few seconds (holiday.css), so it can be found
+  // without hovering. A tap, click, Enter or Space switches the page to New Year (gold colours,
+  // confetti and fireworks, the party hat), lights the phrase, pops a little confetti and shows its
+  // bubble for a few seconds; the next one puts back the colour and season from before. Nothing is
+  // saved, so a reload starts plain. Picking another colour in the theme control while it's on
+  // also switches it off. The phrase is lit whenever New Year's colour is on, so during New Year
+  // itself it starts lit, and a tap switches to the default colour.
   function egg() {
     const egg = document.querySelector('.ny-egg');
     if (!egg) return;
     const BUBBLE = 'The best resolution I ever kept.';
+    const FALLBACK = 'blue';  // the colour to switch to if the page started on New Year (theme.js's default)
     egg.classList.add('ny-toggle');
     egg.tabIndex = 0;
     egg.setAttribute('role', 'button');
-    let picked = null;  // the visitor's own toggle, once they've used it
-    const set = (show) => {
+    egg.title = 'Toggle the New Year theme';
+    let before = null;  // { accent, season } to go back to, while the phrase has switched New Year on
+    const lit = () => root.dataset.accent === 'newyear';
+    const paint = () => {
+      const show = lit();
       egg.classList.toggle('ny-lit', show);
       egg.setAttribute('aria-pressed', String(show));
       if (show) {
@@ -300,9 +326,14 @@
       } else {
         delete egg.dataset.calloutHover;
         delete egg.dataset.calloutSide;
+        if (window.callout) window.callout.hide(egg);
       }
     };
-    const auto = () => { if (picked === null) set(season === 'newyear' && on()); };
+    // Sets the colour without saving it, and keeps the theme control's swatches in step.
+    const colour = (id) => {
+      root.dataset.accent = id;
+      document.querySelectorAll('.theme-control .swatches button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.accent === id)));
+    };
     const pop = () => {
       if (calm.matches || !egg.animate) return;
       const colours = ['#fbbf24', '#fde68a', '#f59e0b', '#a5b4fc', '#818cf8', '#e5e7eb'];
@@ -323,21 +354,36 @@
         ], { duration: 900 + Math.random() * 300, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' }).onfinish = () => bit.remove();
       }
     };
+    // Show the bubble now for 4 seconds, without needing the pointer over the phrase (callout.js).
+    // While it's lit, hovering it shows the bubble again.
+    const bubble = () => { if (window.callout) window.callout.show(egg, BUBBLE, 4000); };
     const flip = () => {
-      picked = !egg.classList.contains('ny-lit');
-      set(picked);
-      if (picked) {
+      if (!lit()) {
+        before = { accent: root.dataset.accent, season };
+        useSeason('newyear');
+        colour('newyear');
+        paint();
         pop();
-        // Show the bubble now, without waiting for the pointer to leave and come back.
-        egg.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        bubble();
+      } else {
+        const back = before || { accent: FALLBACK, season: home };
+        before = null;
+        useSeason(back.season);
+        colour(back.accent === 'newyear' ? FALLBACK : back.accent);
+        paint();
       }
     };
     egg.addEventListener('click', flip);
     egg.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); flip(); }
     });
-    new MutationObserver(auto).observe(root, { attributes: true, attributeFilter: ['data-accent', 'data-blueprint'] });
-    auto();
+    // Another colour picked in the theme control while the phrase has New Year on: go back to
+    // the page's own season, keeping the colour that was picked.
+    new MutationObserver(() => {
+      if (before && !lit()) { useSeason(before.season); before = null; }
+      paint();
+    }).observe(root, { attributes: true, attributeFilter: ['data-accent'] });
+    paint();
   }
 
   const ready = () => { lights(); sky(); hat(); badge(); egg(); };
