@@ -444,12 +444,12 @@
     /* The portfolio view has no big name, so the logo always shows there. */
     html.brand-morph body.viewing-portfolio nav .brand { opacity: 1 !important; pointer-events: auto; }
 
-    /* ---------- Section wheel, desktop only (script section 7) ----------
+    /* ---------- Section wheel, 1024px and wider (script section 7) ----------
        A wheel in the empty space left of the content. The section you're reading sits in the
        middle in amber; the two above and two below it are faded and can be clicked to jump there.
-       It turns as you scroll. Phones and tablets never get it: the script only builds it on wide
-       screens with a mouse, and these rules only match inside the same media query. */
-    @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+       It turns as you scroll. It shows on any screen 1024px or wider, mouse or touch; below that
+       there is no side margin to put it in. The script uses the same media query. */
+    @media (min-width: 1024px) {
       .section-wheel {
         position: fixed; top: 50%; z-index: 5;
         left: max(16px, calc((100vw - var(--max)) / 4 - 80px));  /* middle of the left margin */
@@ -486,21 +486,14 @@
       .section-wheel a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       /* No wheel on the portfolio view. */
       body.viewing-portfolio .section-wheel { display: none; }
-      /* While the wheel is showing, the top bar drops the links the wheel already covers
-         (About, Experience, Certs, Skills), leaving Portfolio and Contact. The class is only
-         set when the wheel is built, so phones keep every link. */
-      html.has-section-wheel nav li.wheel-dup { display: none; }
-    }
-
-    /* Narrow phones: not enough room for four links next to the logo, so drop Experience.
-       (About, Certs and Skills are already hidden below 760px, by .hide-sm.) */
-    @media (max-width: 480px) {
-      nav ul li.hide-xs { display: none; }
+      /* Between 1024px and about 1330px the side margins are too narrow for the wheel, so the
+         content (and the top bar, to stay lined up with it) narrows to leave 176px each side.
+         Wider screens already have the room, so this changes nothing there. */
+      html.has-section-wheel .wrap { max-width: min(var(--max), calc(100% - 352px)); }
     }
 
     @media (max-width: 760px) {
       nav ul { gap: 14px; }
-      nav ul li.hide-sm { display: none; }
       .stats { grid-template-columns: repeat(2, 1fr); }
       .certs, .skills, .personal { grid-template-columns: 1fr; }
       .cert-list li { flex-direction: column; gap: 2px; }
@@ -669,13 +662,9 @@
     <div class="wrap">
       <a class="brand" href="#top" aria-label="John Cooper II, back to top" data-callout="Click to return home" data-callout-side="right" data-callout-side-mobile="bottom" data-callout-on="portfolioshown" data-callout-delay="750" data-callout-duration="3000">JohnCooper<span>Ⅱ</span></a>
       <ul>
-        <li class="hide-sm wheel-dup"><a href="#about">About</a></li>
-        <li class="hide-xs wheel-dup"><a href="#experience">Experience</a></li>
         <li><a href="portfolio.html" id="portfolio-link" data-new="2026-12-15" data-new-label="Docker + Caddy" data-new-open="project-home-lab-docker-caddy">Portfolio</a></li>
         <li><a href="study.html">Study</a></li>
         <li><a href="roadmap.html">Roadmap</a></li>
-        <li class="hide-sm wheel-dup"><a href="#certifications">Certs</a></li>
-        <li class="hide-sm wheel-dup"><a href="#skills">Skills</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </div>
@@ -1469,12 +1458,12 @@
       measure();
     })();
 
-    // ---------- 7. Section wheel (desktop only) ----------
+    // ---------- 7. Section wheel (1024px and wider) ----------
     // A wheel to the left of the content that follows the section you're reading. That section sits
     // in the middle in amber; the two above and two below are faded, and clicking one jumps there.
-    // It only runs on wide screens with a mouse, so phones and tablets are unaffected.
+    // It runs on any screen 1024px or wider (mouse or touch); narrower screens have no side margin for it.
     (function sectionWheel() {
-      const desktop = window.matchMedia('(min-width: 1280px) and (hover: hover) and (pointer: fine)');
+      const desktop = window.matchMedia('(min-width: 1024px)');
 
       // The stops on the wheel, top to bottom. "home" is the hero at the top of the page.
       const stops = [
@@ -1503,7 +1492,7 @@
           wheel.appendChild(a);
         }
         document.body.appendChild(wheel);
-        document.documentElement.classList.add('has-section-wheel');  // hides the duplicate top-bar links
+        document.documentElement.classList.add('has-section-wheel');  // makes room for it (see the CSS)
       }
 
       // Where the wheel should point, as a fractional index: 2 is "experience", 2.5 is halfway to

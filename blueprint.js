@@ -27,7 +27,7 @@
     {
       sel: 'nav:not(.section-wheel):not(.controls)', name: 'Menu bar', place: 'bl', pages: ['index', 'portfolio', 'study', 'roadmap', 'buildlog'],
       what: 'The top bar that stays put while the page scrolls, with the current page marked.',
-      how: 'position: sticky with a see-through background and a blur behind it. On small phones the links tighten up so the bar stays on one line, and on the home page the links the section wheel already covers hide on desktop.',
+      how: 'position: sticky with a see-through background and a blur behind it. On small phones the links tighten up so the bar stays on one line. The links are the same on every screen size.',
       why: 'Every part of the site is one click away from anywhere, without a hamburger menu.',
       file: 'Each page\'s Nav styles · theme.css',
     },
@@ -92,7 +92,7 @@
     {
       sel: '.section-wheel', name: 'Section wheel', place: 'tl', pages: ['index'],
       what: 'A wheel beside the content that turns to follow the section you\'re reading. The two sections above and below are faded and can be clicked.',
-      how: 'A section is in focus once its top passes a reading line 35% down the window, and the wheel turns smoothly over the last 120 px before the next one. It is built only on wide screens with a mouse and removed if the window shrinks.',
+      how: 'A section is in focus once its top passes a reading line 35% down the window, and the wheel turns smoothly over the last 120 px before the next one. It is built on any screen 1024 px or wider, mouse or touch, and removed if the window shrinks below that. Between 1024 and about 1330 px the content narrows a little to make room for it.',
       why: 'You always know where you are on a long page, without a table of contents in the way.',
       file: 'index.html · script section 7',
     },
