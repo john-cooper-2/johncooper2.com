@@ -328,6 +328,19 @@
         delete egg.dataset.calloutSide;
         if (window.callout) window.callout.hide(egg);
       }
+      carry(show && home !== 'newyear');
+    };
+    // The phrase's New Year isn't saved, so on its own the Recruiter view would open in the
+    // page's real season. While it's on, links to the Recruiter view ask for New Year with
+    // ?season=newyear, which theme.js shows without saving (and takes off the address, so a
+    // reload there goes back to the real season).
+    const carry = (newYear) => {
+      document.querySelectorAll('a[href^="recruiter.html"]').forEach((a) => {
+        const url = new URL(a.href);
+        if (newYear) url.searchParams.set('season', 'newyear');
+        else url.searchParams.delete('season');
+        a.setAttribute('href', 'recruiter.html' + url.search + url.hash);
+      });
     };
     // Sets the colour without saving it, and keeps the theme control's swatches in step.
     const colour = (id) => {
